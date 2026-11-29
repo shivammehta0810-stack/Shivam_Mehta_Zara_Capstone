@@ -422,33 +422,39 @@ SELECT category, sub_category, ROUND(SUM(net_usd)) AS net_sales, ROUND(SUM(net_u
        ROUND(100*SUM(CASE WHEN discount>0 THEN net_usd END)/SUM(net_usd),1) AS pct_sales_on_markdown
 FROM fact_sales GROUP BY category, sub_category ORDER BY gm_pct;
 
+
 -- =================================================================================================
--- Q4 - MARKDOWN DEPTH  (!! QUERY DOES NOT MATCH THE QUESTION !!)
+-- Q4 - MARKDOWN DEPTH
 -- =================================================================================================
--- THE QUESTION asks for discount bands (full price, 30%, 40-50%, 60-70%) with each band's share of lines, net sales
--- and margin %, and the depth at which sales become loss-making.
--- THE QUERY BELOW does something different: it recomputes the yearly KPIs of Q2 directly from transactions,
--- exchange_rates and v_products (it does not use fact_sales and has no discount bands).
--- HOW TO USE IT: as a RECONCILIATION CHECK. Its gross_sales, returns, net_sales and gross_margin must equal Q2 exactly;
---   any difference means the INNER joins in fact_sales dropped rows.
--- It also exposes cost_of_goods (shown here, but hidden inside gross_margin in Q2).
--- MISSING ANALYSIS: a banded query would group fact_sales sale lines with a CASE on the discount value (confirm first whether
---   discount is stored as 0.3 or 30), then show share of lines, share of net sales and gm% per band. The depth where gm% turns
---   negative is the answer to "when does Zara start losing money on a sale". This has NOT been added to the file.
--- -------------------------------------------------------------------------------------------------
-#4. Markdown depth. Group sale lines into bands with CASE (full price, 30%, 40–50%, 60–70%). Show each band's share of lines, net sales and gross margin %. 
-#At which depth does Zara start losing money on a sale? 
-SELECT YEAR(t.txn_date) AS yr,
-  ROUND(SUM(CASE WHEN t.Transaction_Type='Sale'   THEN t.Line_Total*r.rate_to_usd END)) AS gross_sales,
-  ROUND(-SUM(CASE WHEN t.Transaction_Type='Return' THEN t.Line_Total*r.rate_to_usd END)) AS returns,
-  ROUND(SUM(t.Line_Total*r.rate_to_usd)) AS net_sales,
-  ROUND(SUM(CASE WHEN t.Transaction_Type='Return' THEN -t.Quantity ELSE t.Quantity END * p.cost_eur_clean*1.08)) AS cost_of_goods,
-  ROUND(SUM(t.Line_Total*r.rate_to_usd)
-      - SUM(CASE WHEN t.Transaction_Type='Return' THEN -t.Quantity ELSE t.Quantity END * p.cost_eur_clean*1.08)) AS gross_margin
-FROM transactions t
-JOIN exchange_rates r ON r.currency = t.Currency
-JOIN v_products p ON p.Product_ID = t.Product_ID
-GROUP BY YEAR(t.txn_date) ORDER BY yr;
+-- BUSINESS QUESTION:
+-- Group sale lines into discount bands (full price, 30%, 40-50%, 60-70%).
+-- Show each band's share of sale lines, net sales and gross margin percentage.
+-- At which discount depth does Zara start losing money on a sale?
+--
+-- ANALYSIS:
+-- Use fact_sales to calculate the share of sale lines, net sales and gross margin
+-- for each discount band. Gross margin percentage is calculated as:
+-- (Net Sales - Cost) / Net Sales * 100.
+-- =================================================================================================
+
+SELECT
+    CASE
+        WHEN discount = 0 THEN '1 Full price'
+        WHEN discount <= 0.30 THEN '2 30%'
+        WHEN discount <= 0.50 THEN '3 40-50%'
+        ELSE '4 60-70%'
+    END AS band,
+    COUNT(*) AS sale_lines,
+    ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS pct_of_lines,
+    ROUND(SUM(net_usd)) AS net_sales_usd,
+    ROUND(
+        100 * SUM(net_usd - cost_usd) / SUM(net_usd), 1
+    ) AS gross_margin_pct
+FROM fact_sales
+WHERE transaction_type = 'Sale'
+GROUP BY band
+ORDER BY band;
+
 
 -- =================================================================================================
 -- Q5 - SHARE OF EACH SUB-CATEGORY'S UNITS SOLD ON MARKDOWN
