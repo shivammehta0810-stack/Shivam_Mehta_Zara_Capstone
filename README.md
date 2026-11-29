@@ -25,13 +25,17 @@ The objective is to transform raw business data into meaningful insights using E
 
 ## Project Structure
 
-| Folder | Description |
-|---|---|
-| `1_Framing_Notes` | Business problem statements, analytical framing and recommendations |
-| `2_Excel_Analysis` | Excel workbook, store performance analysis and dashboard |
-| `3_Sql_Analysis` | SQL queries, pricing and promotion analysis presentation |
-| `4_PowerBi_Analysis` | Power BI report and business question analysis |
-| `Data` | Dataset reference link |
+```text
+Shivam_Mehta_Zara_Capstone
+├── 1_Framing_Notes/
+├── 2_Excel_Analysis/
+├── 3_Sql_Analysis/
+├── 4_PowerBi_Analysis/
+├── Data/
+├── .gitattributes
+├── README.md
+└── cover.png.png
+```
 
 ## Project Deliverables
 
