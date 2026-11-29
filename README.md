@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="cover.png" alt="Zara Executive Summary" width="100%">
+    <img src="cover.png.png" alt="Zara Executive Summary" width="100%">
 </p>
 
 ## Project Overview
