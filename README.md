@@ -1,5 +1,16 @@
 # Zara Retail Business Analysis | Capstone Project
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Business-Analytics-blue" />
+  <img src="https://img.shields.io/badge/Excel-Analysis-green" />
+  <img src="https://img.shields.io/badge/MySQL-SQL-blue" />
+  <img src="https://img.shields.io/badge/Power%20BI-Dashboard-yellow" />
+</p>
+
+<p align="center">
+  <img src="cover.png" alt="Zara Executive Summary" width="100%">
+</p>
+
 ## Project Overview
 
 This project focuses on analysing Zara's retail business data to understand sales performance, customer behaviour, product performance, pricing strategies, promotional effectiveness and store operations.
